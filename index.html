@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Happy Birthday Pookie!</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f8a5c2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas {
+            background: #f8a5c2;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="cakeCanvas" width="600" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("cakeCanvas");
+const ctx = canvas.getContext("2d");
+
+// --- Objects Setup ---
+const balloons = [];
+const numBalloons = 6;
+const ribbons = [];
+const numRibbons = 8;
+
+// --- Helper Functions ---
+function drawRoundedRect(x, y, width, height, radius, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawCherry(x, y) {
+    ctx.fillStyle = "#d63031";
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(x - 3, y - 3, 3, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// --- Classes for Animation ---
+class Balloon {
+    constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height; 
+    }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + 50;
+        this.radius = 25 + Math.random() * 15;
+        this.color = `hsl(${Math.random() * 360}, 70%, 65%)`;
+        this.speed = 0.5 + Math.random() * 1;
+    }
+    draw() {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.ellipse(this.x, this.y, this.radius, this.radius * 1.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.4)";
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y + this.radius * 1.2);
+        ctx.lineTo(this.x, this.y + this.radius * 1.2 + 40);
+        ctx.stroke();
+    }
+    update() {
+        this.y -= this.speed;
+        if (this.y < -100) this.reset();
+    }
+}
+
+class Ribbon {
+    constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height;
+    }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = -50;
+        this.length = 40 + Math.random() * 40;
+        this.color = `hsl(${Math.random() * 360}, 80%, 50%)`;
+        this.speed = 1 + Math.random() * 1.5;
+        this.offset = Math.random() * 100;
+    }
+    draw() {
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        for (let i = 0; i < 5; i++) {
+            let xPos = this.x + Math.sin((this.y + (i * 10)) * 0.05) * 15;
+            ctx.lineTo(xPos, this.y + (i * 10));
+        }
+        ctx.stroke();
+    }
+    update() {
+        this.y += this.speed;
+        if (this.y > canvas.height + 50) this.reset();
+    }
+}
+
+// --- Initialize ---
+for (let i = 0; i < numBalloons; i++) balloons.push(new Balloon());
+for (let i = 0; i < numRibbons; i++) ribbons.push(new Ribbon());
+
+function drawCake() {
+    // 1. Plate / Base
+    drawRoundedRect(190, 450, 220, 25, 12, "#ffffff");
+    // 2. Bottom Sponge
+    drawRoundedRect(200, 410, 200, 40, 10, "#a0785a");
+    // 3. Middle Cream
+    drawRoundedRect(200, 400, 200, 10, 5, "#ffffff");
+    // 4. Top Sponge
+    drawRoundedRect(200, 360, 200, 40, 10, "#a0785a");
+    
+    // --- Cherries on Top ---
+    // Ab ye top sponge (y=360) ke upar aur candle ke side mein hain
+    drawCherry(240, 360);
+    drawCherry(360, 360);
+
+    // 5. Candle
+    drawRoundedRect(296, 320, 8, 40, 2, "#ffffff");
+}
+
+function drawFlame() {
+    let size = 6 + Math.random() * 4;
+    ctx.fillStyle = "#fbc531";
+    ctx.beginPath();
+    ctx.arc(300, 310, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e1b12c";
+    ctx.beginPath();
+    ctx.arc(300, 305, size/2, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Background Decorations
+    balloons.forEach(b => { b.update(); b.draw(); });
+    ribbons.forEach(r => { r.update(); r.draw(); });
+
+    // The Main Event
+    drawCake();
+    drawFlame();
+
+    // Text
+    ctx.fillStyle = "#d63031";
+    ctx.font = "bold italic 28px Verdana";
+    ctx.textAlign = "center";
+    ctx.fillText("Happy Birthday Pookie!", 300, 550);
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
